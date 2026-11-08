@@ -1,0 +1,70 @@
+.hero {
+  background: linear-gradient(120deg, #e8f1ff, #ffffff);
+  padding: 65px 0;
+}
+
+.hero h1 {
+  font-size: 45px;
+  font-weight: 800;
+  color: #172b4d;
+}
+
+.hero p {
+  color: #666;
+  font-size: 18px;
+  margin: 20px 0;
+}
+
+.product-card {
+  border: none;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 3px 15px rgba(0,0,0,.07);
+  transition: .3s;
+}
+
+.product-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 8px 25px rgba(0,0,0,.12);
+}
+
+.product-image {
+  height: 210px;
+  object-fit: cover;
+}
+
+.checkout-form,
+.auth-box {
+  max-width: 550px;
+  margin: 25px auto;
+  background: white;
+  padding: 30px;
+  border-radius: 12px;
+  box-shadow: 0 3px 20px rgba(0,0,0,.07);
+}
+
+.footer {
+  background: #172b4d;
+  color: white;
+  padding: 30px 15px;
+  margin-top: 40px;
+}
+
+.footer p {
+  color: #ddd;
+}
+
+@media(max-width:768px) {
+  .hero {
+    text-align: center;
+    padding: 40px 0;
+  }
+
+  .hero h1 {
+    font-size: 32px;
+  }
+
+  .product-image {
+    height: 160px;
+  }
+}
