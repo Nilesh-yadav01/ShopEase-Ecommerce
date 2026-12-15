@@ -70,6 +70,52 @@ router.get("/", async (req, res) => {
   }
 });
 
+// Save multiple products to MongoDB
+router.post("/bulk", async (req, res) => {
+  try {
+    const { products } = req.body;
+
+    if (!Array.isArray(products) || products.length === 0) {
+      return res.status(400).json({
+        message: "Please provide a valid products array"
+      });
+    }
+
+    const operations = products.map((product) => ({
+      updateOne: {
+        filter: {
+          name: product.name,
+          category: product.category
+        },
+        update: {
+          $setOnInsert: {
+            name: product.name,
+            price: product.price,
+            category: product.category,
+            image: product.image,
+            description: product.description,
+            stock: product.stock ?? 10
+          }
+        },
+        upsert: true
+      }
+    }));
+
+    const result = await Product.bulkWrite(operations);
+
+    res.status(200).json({
+      message: "Products saved successfully",
+      inserted: result.upsertedCount,
+      alreadyExisting: result.matchedCount
+    });
+
+  } catch (error) {
+    res.status(500).json({
+      message: error.message
+    });
+  }
+});
+
 // Add product
 router.post("/", async (req, res) => {
   try {

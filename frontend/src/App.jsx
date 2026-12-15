@@ -174,20 +174,44 @@ function AppContent() {
     0
   );
 
-  const placeOrder = (details) => {
-    const order = {
-      id: Date.now(),
-      ...details,
-      items: cart,
-      total,
-      status: "Confirmed"
-    };
-
-    setOrders(old => [order, ...old]);
-    setCart([]);
-
-    return order;
+  
+const placeOrder = async (details) => {
+  const orderData = {
+    ...details,
+    items: cart.map(item => ({
+      productId: item._id || item.id,
+      name: item.name,
+      category: item.category,
+      quantity: item.quantity
+    }))
   };
+
+  const response = await fetch("http://localhost:5000/api/orders", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify(orderData)
+  });
+
+  const data = await response.json();
+
+  if (!response.ok) {
+    throw new Error(data.message || "Order could not be placed");
+  }
+
+  const savedOrder = {
+    ...data.order,
+    id: data.order._id,
+    total: data.order.totalAmount
+  };
+
+  setOrders(old => [savedOrder, ...old]);
+  setCart([]);
+
+  return savedOrder;
+ };
+
 
   return (
     <>

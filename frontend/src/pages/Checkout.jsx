@@ -1,8 +1,12 @@
+
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 
 function Checkout({ cart, total, placeOrder }) {
   const navigate = useNavigate();
+
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
 
   const [form, setForm] = useState({
     customerName: "",
@@ -12,23 +16,40 @@ function Checkout({ cart, total, placeOrder }) {
   });
 
   const handleChange = e => {
-    setForm({ ...form, [e.target.name]: e.target.value });
+    setForm({
+      ...form,
+      [e.target.name]: e.target.value
+    });
   };
 
-  const submit = e => {
+  const submit = async e => {
     e.preventDefault();
 
     if (!cart.length) return;
 
-    const order = placeOrder(form);
+    try {
+      setLoading(true);
+      setError("");
 
-    navigate("/order-success", {
-      state: { order }
-    });
+      const order = await placeOrder(form);
+
+      navigate("/order-success", {
+        state: { order }
+      });
+
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
+    }
   };
 
   if (!cart.length) {
-    return <div className="container py-5">Your cart is empty.</div>;
+    return (
+      <div className="container py-5">
+        Your cart is empty.
+      </div>
+    );
   }
 
   return (
@@ -77,8 +98,18 @@ function Checkout({ cart, total, placeOrder }) {
 
         <h4>Total Amount: ₹{total}</h4>
 
-        <button className="btn btn-success w-100 mt-3">
-          Place Order
+        {error && (
+          <div className="alert alert-danger mt-3">
+            {error}
+          </div>
+        )}
+
+        <button
+          type="submit"
+          className="btn btn-success w-100 mt-3"
+          disabled={loading}
+        >
+          {loading ? "Placing Order..." : "Place Order"}
         </button>
 
       </form>
